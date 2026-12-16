@@ -30,7 +30,7 @@ Route::get('/', function (Request $request) {
         );
     }
 
-    return redirect()->route('login');
+    return response()->view('welcome');
 })->name('home');
 
 Route::middleware('guest')->group(function () {
