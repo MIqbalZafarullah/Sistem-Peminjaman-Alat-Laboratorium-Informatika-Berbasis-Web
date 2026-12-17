@@ -27,9 +27,9 @@ class LoanAvailabilityService
         $overlappingLoans = Loan::query()
             ->where('equipment_id', $equipmentId)
             ->approved()
-            ->overlapping($startDate, $endDate)
+            ->occupyingWindow($startDate, $endDate)
             ->when($excludeLoanId !== null, fn ($query) => $query->where('id', '!=', $excludeLoanId))
-            ->get(['id', 'quantity', 'start_date', 'end_date']);
+            ->get(['id', 'quantity', 'start_date', 'end_date', 'returned_at']);
 
         return $this->calculatePeakConcurrent($overlappingLoans, $startDate, $endDate);
     }
@@ -54,8 +54,8 @@ class LoanAvailabilityService
         $groupedLoans = Loan::query()
             ->whereIn('equipment_id', $ids)
             ->approved()
-            ->overlapping($startDate, $endDate)
-            ->get(['id', 'equipment_id', 'quantity', 'start_date', 'end_date'])
+            ->occupyingWindow($startDate, $endDate)
+            ->get(['id', 'equipment_id', 'quantity', 'start_date', 'end_date', 'returned_at'])
             ->groupBy('equipment_id');
 
         $result = [];
@@ -282,11 +282,17 @@ class LoanAvailabilityService
 
         $reqStart = Carbon::parse($startDate)->startOfDay();
         $reqEnd = Carbon::parse($endDate)->startOfDay();
+        $today = now()->startOfDay();
         $events = [];
 
         foreach ($overlappingLoans as $loan) {
             $loanStart = $loan->start_date->copy()->startOfDay();
             $loanEnd = $loan->end_date->copy()->startOfDay();
+
+            // Overdue unreturned loans still physically occupy stock through today.
+            if ($loan->returned_at === null && $loanEnd->lt($today)) {
+                $loanEnd = $today->copy();
+            }
 
             // Clamp each approved loan interval to the requested window [reqStart, reqEnd].
             $effectiveStart = $loanStart->gt($reqStart) ? $loanStart : $reqStart;

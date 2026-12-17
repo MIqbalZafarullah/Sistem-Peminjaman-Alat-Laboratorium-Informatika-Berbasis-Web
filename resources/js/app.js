@@ -26,6 +26,7 @@ if (loanForm) {
     const endDate = loanForm.querySelector('[data-end-date]');
     const message = loanForm.querySelector('[data-availability-message]');
     let activeRequest;
+    let debounceTimer;
 
     const checkAvailability = async () => {
         if (startDate.value) {
@@ -73,9 +74,20 @@ if (loanForm) {
         }
     };
 
+    const scheduleAvailabilityCheck = (delay = 0) => {
+        clearTimeout(debounceTimer);
+        if (delay > 0) {
+            debounceTimer = setTimeout(checkAvailability, delay);
+            return;
+        }
+        checkAvailability();
+    };
+
     [equipment, quantity, startDate, endDate].forEach((field) => {
-        field.addEventListener('change', checkAvailability);
-        field.addEventListener('input', checkAvailability);
+        field.addEventListener('change', () => scheduleAvailabilityCheck(0));
+        if (field === quantity) {
+            field.addEventListener('input', () => scheduleAvailabilityCheck(180));
+        }
     });
     checkAvailability();
 }

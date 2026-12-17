@@ -25,13 +25,13 @@
                 @php($isAdmin = auth()->user()->isAdmin())
                 <nav class="nav-links" data-nav>
                     @if($isAdmin)
-                        <a class="nav-link {{ request()->routeIs('admin.loans.*') ? 'active' : '' }}" href="{{ route('admin.loans.index') }}">Pengajuan</a>
-                        <a class="nav-link {{ request()->routeIs('admin.equipments.*') ? 'active' : '' }}" href="{{ route('admin.equipments.index') }}">Inventaris</a>
-                        <a class="nav-link" href="{{ route('admin.loans.overdue') }}">Terlambat</a>
+                        <a class="nav-link {{ request()->routeIs('admin.loans.*') && !request()->routeIs('admin.loans.overdue') ? 'active' : '' }}" @if(request()->routeIs('admin.loans.*') && !request()->routeIs('admin.loans.overdue')) aria-current="page" @endif href="{{ route('admin.loans.index') }}">Pengajuan</a>
+                        <a class="nav-link {{ request()->routeIs('admin.equipments.*') ? 'active' : '' }}" @if(request()->routeIs('admin.equipments.*')) aria-current="page" @endif href="{{ route('admin.equipments.index') }}">Inventaris</a>
+                        <a class="nav-link {{ request()->routeIs('admin.loans.overdue') ? 'active' : '' }}" @if(request()->routeIs('admin.loans.overdue')) aria-current="page" @endif href="{{ route('admin.loans.overdue') }}">Terlambat</a>
                     @else
-                        <a class="nav-link {{ request()->routeIs('equipments.*') ? 'active' : '' }}" href="{{ route('equipments.index') }}">Katalog alat</a>
-                        <a class="nav-link {{ request()->routeIs('loans.create') ? 'active' : '' }}" href="{{ route('loans.create') }}">Ajukan pinjam</a>
-                        <a class="nav-link {{ request()->routeIs('loans.*') && !request()->routeIs('loans.create') ? 'active' : '' }}" href="{{ route('loans.index') }}">Riwayat saya</a>
+                        <a class="nav-link {{ request()->routeIs('equipments.*') ? 'active' : '' }}" @if(request()->routeIs('equipments.*')) aria-current="page" @endif href="{{ route('equipments.index') }}">Katalog alat</a>
+                        <a class="nav-link {{ request()->routeIs('loans.create') ? 'active' : '' }}" @if(request()->routeIs('loans.create')) aria-current="page" @endif href="{{ route('loans.create') }}">Ajukan pinjam</a>
+                        <a class="nav-link {{ request()->routeIs('loans.*') && !request()->routeIs('loans.create') ? 'active' : '' }}" @if(request()->routeIs('loans.*') && !request()->routeIs('loans.create')) aria-current="page" @endif href="{{ route('loans.index') }}">Riwayat saya</a>
                     @endif
                 </nav>
                 <div class="user-area">

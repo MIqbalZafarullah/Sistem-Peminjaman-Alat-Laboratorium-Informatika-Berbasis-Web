@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +86,29 @@ class Loan extends Model
     {
         return $query->whereDate('start_date', '<=', $endDate)
             ->whereDate('end_date', '>=', $startDate);
+    }
+
+    /**
+     * Scope queries to loans occupying stock during [startDate, endDate],
+     * including unreturned overdue loans whose physical units are still out today.
+     */
+    public function scopeOccupyingWindow(Builder $query, string $startDate, string $endDate): Builder
+    {
+        $reqStart = Carbon::parse($startDate)->toDateString();
+        $reqEnd = Carbon::parse($endDate)->toDateString();
+        $today = now()->toDateString();
+
+        return $query->whereDate('start_date', '<=', $reqEnd)
+            ->where(function (Builder $subQuery) use ($reqStart, $today) {
+                $subQuery->whereDate('end_date', '>=', $reqStart);
+
+                if ($reqStart <= $today) {
+                    $subQuery->orWhere(function (Builder $overdueQuery) use ($today) {
+                        $overdueQuery->whereNull('returned_at')
+                            ->whereDate('end_date', '<', $today);
+                    });
+                }
+            });
     }
 
     /**
